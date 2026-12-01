@@ -433,13 +433,13 @@ export def commands []: nothing -> table {
   let return_types = {
     create: "record<created_at: string, input: record, outputs: record, state: string, updated_at: string, userdata: record, video_id: string>"
     details: "record<created_at: string, input: record, outputs: record, state: string, updated_at: string, userdata: record, video_id: string>"
-    query: "list<record>"
+    post-video-query: "list<record>"
     stream: "record<playback_url: string, stream_url: string>"
     post-video-update: "record<created_at: string, input: record, outputs: record, state: string, updated_at: string, userdata: record, video_id: string>"
     upload: "record<AWSAccessKeyId: string, Content-Type: string, Policy: string, Signature: string, acl: string, action: string, key: string>"
     uploader: "record<uploader_url: string>"
   }
-  let mod_name = (scope modules | where { ($in.commands | get name | sort) == (["create" "details" "query" "stream" "post-video-update" "upload" "uploader" "commands"] | sort) } | get name | first)
+  let mod_name = (scope modules | where { ($in.commands | get name | sort) == (["create" "details" "post-video-query" "stream" "post-video-update" "upload" "uploader" "commands"] | sort) } | get name | first)
   let mod_cmds = (scope modules | where name == $mod_name | get commands | first)
   let cmd_ids = ($mod_cmds | where name != "commands" | get decl_id)
   scope commands | where decl_id in $cmd_ids | each {|cmd|
@@ -526,7 +526,7 @@ export def "details" [
 # POST /video/query
 # Returns: list<record>
 # operationId: query
-export def "query" [
+export def "post-video-query" [
   --base-url(-b): string@base-url-completer # API base URL
   --token(-t): string # Auth token
   --auth-scheme(-a): string@auth-scheme-completer # Auth scheme

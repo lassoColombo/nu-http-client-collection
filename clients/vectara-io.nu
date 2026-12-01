@@ -439,12 +439,12 @@ export def commands []: nothing -> table {
     delete: "record"
     index: "record<quotaConsumed: record<numChars: string, numMetadataChars: string>, status: record<code: string, statusDetail: string>>"
     list-corpora: "record<corpus: table<customDimensions: list, description: string, dtProvision: string, enabled: bool, encoderId: string, encrypted: bool, filterAttributes: list, id: int, metadataMaxBytes: int, name: string, swapIenc: bool, swapQenc: bool, textless: bool>, pageKey: string, status: record<code: string, statusDetail: string>>"
-    query: "record<metrics: record<queryEncodeMs: int, rerankMs: int, retrievalMs: int, userdataRetrievalMs: int>, responseSet: table<document: list, response: list, status: list>, status: table<code: string, statusDetail: string>>"
+    post-v1-query: "record<metrics: record<queryEncodeMs: int, rerankMs: int, retrievalMs: int, userdataRetrievalMs: int>, responseSet: table<document: list, response: list, status: list>, status: table<code: string, statusDetail: string>>"
     reset-corpus: "record<status: record<code: string, statusDetail: string>>"
     stream-query: "record<error: record<code: int, details: list<record>, message: string>, result: record<document: list<record>, response: list<record>, status: list<record>>>"
     file-upload: "record<response: record<quotaConsumed: record<numChars: string, numMetadataChars: string>, status: record>>"
   }
-  let mod_name = (scope modules | where { ($in.commands | get name | sort) == (["create-corpus" "delete-corpus" "delete" "index" "list-corpora" "query" "reset-corpus" "stream-query" "file-upload" "commands"] | sort) } | get name | first)
+  let mod_name = (scope modules | where { ($in.commands | get name | sort) == (["create-corpus" "delete-corpus" "delete" "index" "list-corpora" "post-v1-query" "reset-corpus" "stream-query" "file-upload" "commands"] | sort) } | get name | first)
   let mod_cmds = (scope modules | where name == $mod_name | get commands | first)
   let cmd_ids = ($mod_cmds | where name != "commands" | get decl_id)
   scope commands | where decl_id in $cmd_ids | each {|cmd|
@@ -636,7 +636,7 @@ export def "list-corpora" [
 # POST /v1/query
 # Returns: record<metrics: record<queryEncodeMs: int, rerankMs: int, retrievalMs: int, userdataRetrievalMs: int>, responseSet: table<document: list, response: list, status: list>, status: table<code: string, statusDetail: string>>
 # operationId: Query
-export def "query" [
+export def "post-v1-query" [
   --base-url(-b): string@base-url-completer # API base URL
   --token(-t): string # Auth token
   --auth-scheme(-a): string@auth-scheme-completer # Auth scheme

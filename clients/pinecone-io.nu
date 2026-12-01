@@ -446,13 +446,13 @@ export def commands []: nothing -> table {
     delete-index: "string"
     describe-index: "record<database: record<dimension: int, metric: string, name: string, pod_type: string, pods: int, replicas: int, shards: int>, status: record<host: string, port: int, ready: bool, state: string>>"
     configure-index: "string"
-    query: "record<matches: table<id: string, metadata: record, score: float, sparseValues: record, values: list>, namespace: string>"
+    post-query: "record<matches: table<id: string, metadata: record, score: float, sparseValues: record, values: list>, namespace: string>"
     delete: "record"
     fetch: "record<namespace: string, vectors: record>"
     post-vectors-update: "record"
     post-vectors-upsert: "record<upsertedCount: int>"
   }
-  let mod_name = (scope modules | where { ($in.commands | get name | sort) == (["list-collections" "create-collection" "delete-collection" "describe-collection" "describe-index-stats" "list-indexes" "create-index" "delete-index" "describe-index" "configure-index" "query" "delete" "fetch" "post-vectors-update" "post-vectors-upsert" "commands"] | sort) } | get name | first)
+  let mod_name = (scope modules | where { ($in.commands | get name | sort) == (["list-collections" "create-collection" "delete-collection" "describe-collection" "describe-index-stats" "list-indexes" "create-index" "delete-index" "describe-index" "configure-index" "post-query" "delete" "fetch" "post-vectors-update" "post-vectors-upsert" "commands"] | sort) } | get name | first)
   let mod_cmds = (scope modules | where name == $mod_name | get commands | first)
   let cmd_ids = ($mod_cmds | where name != "commands" | get decl_id)
   scope commands | where decl_id in $cmd_ids | each {|cmd|
@@ -783,7 +783,7 @@ export def "configure-index" [
 # POST /query
 # Returns: record<matches: table<id: string, metadata: record, score: float, sparseValues: record, values: list>, namespace: string>
 # operationId: Query
-export def "query" [
+export def "post-query" [
   --base-url(-b): string@base-url-completer # API base URL
   --token(-t): string # Auth token
   --auth-scheme(-a): string@auth-scheme-completer # Auth scheme

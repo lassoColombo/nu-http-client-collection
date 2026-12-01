@@ -455,11 +455,11 @@ export def commands []: nothing -> table {
     list-scheduled-queries: "record<ScheduledQueries: table<Arn: string, Name: string, CreationTime: string, State: string, PreviousInvocationTime: string, NextInvocationTime: string, ErrorReportConfiguration: record, TargetDestination: record, LastRunStatus: string>, NextToken: string>"
     list-tags-for-resource: "record<Tags: table<Key: string, Value: string>, NextToken: string>"
     prepare-query: "record<QueryString: string, Columns: table<Name: string, Type: record, DatabaseName: string, TableName: string, Aliased: bool>, Parameters: table<Name: string, Type: record>>"
-    query: "record<QueryId: string, NextToken: string, Rows: table<Data: list>, ColumnInfo: table<Name: string, Type: record>, QueryStatus: record<ProgressPercentage: float, CumulativeBytesScanned: int, CumulativeBytesMetered: int>>"
+    post: "record<QueryId: string, NextToken: string, Rows: table<Data: list>, ColumnInfo: table<Name: string, Type: record>, QueryStatus: record<ProgressPercentage: float, CumulativeBytesScanned: int, CumulativeBytesMetered: int>>"
     tag-resource: "record"
     untag-resource: "record"
   }
-  let mod_name = (scope modules | where { ($in.commands | get name | sort) == (["cancel-query" "create-scheduled-query" "delete-scheduled-query" "describe-endpoints" "describe-scheduled-query" "execute-scheduled-query" "list-scheduled-queries" "list-tags-for-resource" "prepare-query" "query" "tag-resource" "untag-resource" "update-scheduled-query" "commands"] | sort) } | get name | first)
+  let mod_name = (scope modules | where { ($in.commands | get name | sort) == (["cancel-query" "create-scheduled-query" "delete-scheduled-query" "describe-endpoints" "describe-scheduled-query" "execute-scheduled-query" "list-scheduled-queries" "list-tags-for-resource" "prepare-query" "post" "tag-resource" "untag-resource" "update-scheduled-query" "commands"] | sort) } | get name | first)
   let mod_cmds = (scope modules | where name == $mod_name | get commands | first)
   let cmd_ids = ($mod_cmds | where name != "commands" | get decl_id)
   scope commands | where decl_id in $cmd_ids | each {|cmd|
@@ -854,7 +854,7 @@ export def "prepare-query" [
 # POST /
 # Returns: record<QueryId: string, NextToken: string, Rows: table<Data: list>, ColumnInfo: table<Name: string, Type: record>, QueryStatus: record<ProgressPercentage: float, CumulativeBytesScanned: int, CumulativeBytesMetered: int>>
 # operationId: Query
-export def "query" [
+export def "post" [
   --base-url(-b): string@base-url-completer # API base URL
   --token(-t): string # Auth token
   --auth-scheme(-a): string@auth-scheme-completer # Auth scheme
